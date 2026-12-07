@@ -38,7 +38,7 @@ export default function Cadastro() {
     if (!form.nome.trim() || !form.email.trim() || !form.nomeUsuario.trim() || !form.senha) return 'Preencha os quatro campos para começar.';
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) return 'Informe um e-mail válido.';
     if (form.nome.trim().length < 2) return 'Informe seu primeiro nome.';
-    if (!/^[\p{L}\p{N}._-]{3,32}$/u.test(form.nomeUsuario.trim())) return 'O usuário deve ter de 3 a 32 caracteres, sem espaços.';
+    if (!/^[A-Za-zÀ-ÖØ-öø-ÿ0-9._-]{3,32}$/.test(form.nomeUsuario.trim())) return 'O usuário deve ter de 3 a 32 caracteres, sem espaços.';
     if (form.senha.length < 8 || !/[a-z]/.test(form.senha) || !/[A-Z]/.test(form.senha) || !/\d/.test(form.senha)) {
       return 'Use pelo menos 8 caracteres, com letra maiúscula, minúscula e número.';
     }
