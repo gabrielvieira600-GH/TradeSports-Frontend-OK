@@ -2,13 +2,13 @@ import SeoTradeSports from '../components/SeoTradeSports';
 import Link from "next/link";
 import styled from "styled-components";
 
-const IPO_ATIVO = process.env.NEXT_PUBLIC_MARKET_MODE === "IPO";
+const IPO_ATIVO = true; // Modelo comercial atual: IPO dinâmico por clube; secundário após 1.000 cotas.
 
 const PARAMETROS = {
   cotasPorClube: 1000,
   precoBase: "T$ 5,00",
   variacaoPorPosicao: "5%",
-  taxaMaker: IPO_ATIVO ? "0,20%" : "0%",
+  taxaMaker: "0,20%",
   taxaTaker: "0,50%",
   rodadasDividendos: 4,
 };
@@ -41,9 +41,7 @@ const FLUXO = [
     numero: "03",
     titulo: "Negocie cotas",
     texto:
-      IPO_ATIVO
-        ? "Compre no IPO ou envie ordens ao livro de ofertas quando o clube estiver no mercado secundário."
-        : "Envie uma ordem ao livro único e negocie qualquer clube desde o primeiro dia.",
+      "Compre e venda diretamente ao sistema no IPO pelo preço da classificação; após as 1.000 cotas emitidas, negocie no livro secundário.",
   },
   {
     numero: "04",
@@ -68,8 +66,8 @@ function ComoFunciona() {
           <HeroText>
             Na TradeSports, você utiliza créditos virtuais para negociar cotas
             de clubes e testar suas decisões ao longo do campeonato. O
-            desempenho esportivo influencia a referência econômica; o mercado
-            entre usuários define o preço efetivamente negociado.
+            desempenho esportivo influencia a referência econômica; durante o IPO define o preço das compras e vendas ao sistema. Após a distribuição
+            de 1.000 cotas, o clube migra automaticamente para o mercado entre participantes.
           </HeroText>
 
           <HeroActions>
@@ -106,8 +104,8 @@ function ComoFunciona() {
             <CycleItem>
               <CycleNumber>2</CycleNumber>
               <div>
-                <strong>Oferta e demanda</strong>
-                <span>formam o mercado</span>
+                <strong>IPO dinâmico</strong>
+                <span>compra e venda ao sistema</span>
               </div>
             </CycleItem>
 
@@ -145,8 +143,8 @@ function ComoFunciona() {
           <Intro>
             Cada clube participante possui cotas virtuais. Você pode adquirir,
             manter ou vender essas cotas conforme sua leitura do campeonato. A
-            experiência combina regras esportivas objetivas com um livro de
-            ofertas formado pelas decisões dos usuários.
+            experiência começa com o IPO dinâmico: compras e vendas diretas ao sistema pelo
+            preço da classificação. O livro de ofertas abre após a emissão inicial de cada clube.
           </Intro>
 
           <FlowGrid>
@@ -172,12 +170,8 @@ function ComoFunciona() {
 
             <ConceptCard>
               <ConceptTag $green>Mercado</ConceptTag>
-              <h3>Usuários negociam entre si</h3>
-              <p>
-                Compradores e vendedores enviam ofertas ao mesmo livro desde o
-                primeiro dia. Uma negociação ocorre quando preços compatíveis
-                se encontram.
-              </p>
+              <h3>Primeiro IPO, depois secundário</h3>
+              <p>Enquanto o IPO está aberto, o sistema compra e vende pelo preço atual da posição. Após 1.000 cotas emitidas, o clube passa ao livro de ofertas, com liquidez institucional limitada.</p>
             </ConceptCard>
 
             <ConceptCard>
@@ -197,7 +191,7 @@ function ComoFunciona() {
             <SectionIndex>02</SectionIndex>
             <div>
               <SectionEyebrow>Formação de preço</SectionEyebrow>
-              <H2>Referência esportiva não é preço de mercado</H2>
+              <H2>O preço acompanha a posição de cada clube</H2>
             </div>
           </SectionHead>
 
@@ -206,7 +200,7 @@ function ComoFunciona() {
               <H3>Preço de referência</H3>
               <P>
                 É calculado a partir da posição do clube na classificação. A
-                referência da 20ª posição começa em{" "}
+                referência da última posição começa em{" "}
                 <Strong>{PARAMETROS.precoBase}</Strong>, e cada posição acima
                 acrescenta <Strong>{PARAMETROS.variacaoPorPosicao}</Strong>{" "}
                 sobre a posição imediatamente inferior.
@@ -218,12 +212,10 @@ function ComoFunciona() {
             </TextBlock>
 
             <TextBlock $accent>
-              <H3>Preço de mercado</H3>
+              <H3>IPO e secundário</H3>
               <P>
-                É o preço definido pelas ordens de compra e venda disponíveis no
-                livro. Ele pode ficar acima ou abaixo da referência porque
-                reflete expectativas, oferta, demanda e liquidez naquele
-                momento.
+                No IPO, o sistema compra e vende cotas pelo valor vigente da posição do clube.
+                No secundário, as ofertas de compra e venda podem negociar acima ou abaixo dessa referência.
               </P>
               <P>
                 O último preço negociado registra uma execução passada; ele não
@@ -235,12 +227,10 @@ function ComoFunciona() {
           <ExampleBox>
             <ExampleBadge>Exemplo</ExampleBadge>
             <div>
-              <strong>Referência e negociação podem divergir.</strong>
+              <strong>O mesmo clube pode mudar de preço durante a partida.</strong>
               <p>
-                Um clube pode ter referência de T$ 8,14 e, ainda assim, receber
-                ofertas de compra a T$ 7,90 e ofertas de venda a T$ 8,30. A
-                operação só acontece quando uma ordem encontra outra em preço
-                compatível.
+                Se um clube sobe uma posição, seu preço de IPO é recalculado pela tabela; se cai,
+                o valor acompanha a queda. Após o IPO, os preços das ordens podem divergir da referência.
               </p>
             </div>
           </ExampleBox>
@@ -293,8 +283,8 @@ function ComoFunciona() {
                 <h3>Saída sem bloqueio</h3>
                 <p>
                   Enquanto o IPO estiver aberto, o usuário pode devolver suas
-                  cotas imediatamente pelo mesmo preço fixo. Não há taxa, tick
-                  ou ordem no livro, e as unidades retornam ao estoque inicial.
+                  cotas imediatamente pelo preço da posição atual do clube, que pode variar com o campeonato. Não há taxas nem livro durante o IPO,
+                  e as cotas retornam ao estoque. Compras e vendas usam a franquia semanal do Plano Lite.
                 </p>
               </div>
             </RuleCard>
@@ -342,7 +332,7 @@ function ComoFunciona() {
             <SectionIndex>04</SectionIndex>
             <div>
               <SectionEyebrow>Mercado secundário</SectionEyebrow>
-              <H2>O livro de ofertas conecta compradores e vendedores</H2>
+              <H2>Depois do IPO, o livro conecta compradores e vendedores</H2>
             </div>
           </SectionHead>
 
@@ -406,9 +396,8 @@ function ComoFunciona() {
           </OrderBook>
 
           <InlineNotice>
-            A TradeSports organiza as ordens, mas não atua como contraparte no
-            mercado secundário. Sem uma oferta compatível do outro lado, não há
-            execução.
+            No secundário, ordens de usuários convivem com ordens institucionais limitadas para apoiar a liquidez.
+            O preço e a execução dependem das ofertas disponíveis; não existe garantia de saída imediata.
           </InlineNotice>
         </Section>
 
@@ -417,7 +406,7 @@ function ComoFunciona() {
             <SectionIndex>05</SectionIndex>
             <div>
               <SectionEyebrow>Execução</SectionEyebrow>
-              <H2>Ordens, prioridade, execução parcial e taxas</H2>
+              <H2>Franquia Lite, ordens e taxas do secundário</H2>
             </div>
           </SectionHead>
 
@@ -427,8 +416,7 @@ function ComoFunciona() {
               <div>
                 <h3>Preço e quantidade</h3>
                 <p>
-                  Você informa quantas cotas deseja negociar e o preço limite
-                  que aceita pagar ou receber.
+                  No secundário, você escolhe quantidade e preço limite. No IPO, o preço é o da tabela e cada compra ou venda concluída consome uma ordem da franquia semanal Lite.
                 </p>
               </div>
             </RuleCard>
@@ -481,7 +469,7 @@ function ComoFunciona() {
           </Fees>
 
           <SmallPrint>
-            A taxa incide sobre o valor efetivamente executado, não sobre a
+            As compras e vendas no IPO não possuem essas taxas. No secundário, a taxa incide sobre o valor efetivamente executado, não sobre a
             parte da ordem que continua aberta. Uma mesma ordem pode ter
             execuções em momentos e preços diferentes.
           </SmallPrint>
@@ -529,8 +517,8 @@ function ComoFunciona() {
           </MetricGrid>
 
           <InlineNotice $warning>
-            O valor exibido na carteira é uma estimativa. A venda efetiva
-            depende da existência de compradores e pode ocorrer por outro preço.
+            O valor exibido na carteira é uma estimativa. No IPO, a venda ao sistema ocorre pelo preço atual da posição;
+            no secundário, depende de ordens compatíveis e pode acontecer por outro valor.
           </InlineNotice>
         </Section>
 

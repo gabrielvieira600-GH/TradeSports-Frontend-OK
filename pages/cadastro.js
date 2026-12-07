@@ -27,36 +27,22 @@ const docs = {
 export default function Cadastro() {
   const router = useRouter();
   const { adicionarToast } = useToast();
-  const [form, setForm] = useState({
-    nome: '',
-    sobrenome: '',
-    email: '',
-    dataNascimento: '',
-    cpf: '',
-    genero: '',
-    nomeUsuario: '',
-    senha: '',
-    confirmarSenha: '',
-  });
-  const [aceites, setAceites] = useState({
-    termos: false,
-    risco: false,
-    privacidade: false,
-    comunidade: false,
-  });
+  const [form, setForm] = useState({ nome: '', email: '', nomeUsuario: '', senha: '' });
+  const [aceitoDocumentos, setAceitoDocumentos] = useState(false);
   const [modal, setModal] = useState(null);
   const [erro, setErro] = useState('');
   const [enviando, setEnviando] = useState(false);
 
-  const todosAceitos = Object.values(aceites).every(Boolean);
-
   const setCampo = (campo, valor) => setForm((prev) => ({ ...prev, [campo]: valor }));
-
   const validar = () => {
-    if (!Object.values(form).every((v) => String(v).trim())) return 'Preencha todos os campos.';
-    if (form.senha.length < 8) return 'A senha deve ter pelo menos 8 caracteres.';
-    if (form.senha !== form.confirmarSenha) return 'As senhas não coincidem.';
-    if (!todosAceitos) return 'Leia e aceite os documentos obrigatórios.';
+    if (!form.nome.trim() || !form.email.trim() || !form.nomeUsuario.trim() || !form.senha) return 'Preencha os quatro campos para começar.';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) return 'Informe um e-mail válido.';
+    if (form.nome.trim().length < 2) return 'Informe seu primeiro nome.';
+    if (!/^[\p{L}\p{N}._-]{3,32}$/u.test(form.nomeUsuario.trim())) return 'O usuário deve ter de 3 a 32 caracteres, sem espaços.';
+    if (form.senha.length < 8 || !/[a-z]/.test(form.senha) || !/[A-Z]/.test(form.senha) || !/\d/.test(form.senha)) {
+      return 'Use pelo menos 8 caracteres, com letra maiúscula, minúscula e número.';
+    }
+    if (!aceitoDocumentos) return 'Leia e confirme os documentos obrigatórios.';
     return '';
   };
 
@@ -64,144 +50,52 @@ export default function Cadastro() {
     e.preventDefault();
     setErro('');
     const falha = validar();
-    if (falha) {
-      setErro(falha);
-      return;
-    }
-    if (!API) {
-      setErro('Endereço da API não configurado.');
-      return;
-    }
-
+    if (falha) { setErro(falha); return; }
+    if (!API) { setErro('Endereço da API não configurado.'); return; }
     try {
       setEnviando(true);
       const resposta = await axios.post(`${API}/cadastro`, {
-        nome: form.nome.trim(),
-        sobrenome: form.sobrenome.trim(),
-        email: form.email.trim(),
-        dataNascimento: form.dataNascimento,
-        cpf: form.cpf.replace(/\D/g, ''),
-        genero: form.genero,
-        nomeUsuario: form.nomeUsuario.trim(),
-        senha: form.senha,
-        aceitouTermos: true,
-        versaoTermos: VERSAO_TERMOS,
+        nome: form.nome.trim(), email: form.email.trim(), nomeUsuario: form.nomeUsuario.trim(), senha: form.senha,
+        aceitouTermos: true, versaoTermos: VERSAO_TERMOS,
         aceites: {
-          termosUso: { versao: VERSAO_TERMOS, aceitou: aceites.termos },
-          politicaRisco: { versao: VERSAO_POLITICA_RISCO, aceitou: aceites.risco },
-          politicaPrivacidade: { versao: VERSAO_POLITICA_PRIVACIDADE, aceitou: aceites.privacidade },
-          politicaComunidade: { versao: VERSAO_POLITICA_COMUNIDADE, aceitou: aceites.comunidade },
+          termosUso: { versao: VERSAO_TERMOS, aceitou: aceitoDocumentos },
+          politicaRisco: { versao: VERSAO_POLITICA_RISCO, aceitou: aceitoDocumentos },
+          politicaPrivacidade: { versao: VERSAO_POLITICA_PRIVACIDADE, aceitou: aceitoDocumentos },
+          politicaComunidade: { versao: VERSAO_POLITICA_COMUNIDADE, aceitou: aceitoDocumentos },
         },
       });
-
-      adicionarToast?.(
-        resposta.data?.mensagem || 'Cadastro realizado. Verifique seu e-mail.',
-        'sucesso'
-      );
-      router.push('/login');
+      adicionarToast?.(resposta.data?.mensagem || 'Conta criada. Confirme seu e-mail.', 'sucesso');
+      router.push('/login?cadastro=concluido');
     } catch (err) {
       setErro(err.response?.data?.erro || err.response?.data?.mensagem || 'Não foi possível concluir o cadastro.');
-    } finally {
-      setEnviando(false);
-    }
+    } finally { setEnviando(false); }
   };
-
   return (
     <Page>
       <Card>
         <Brand>TradeSports</Brand>
-        <h1>Criar conta</h1>
-        <Intro>
-          Ambiente de simulação econômica esportiva com unidades virtuais T$.
-        </Intro>
-
+        <h1>Entre em campo. É grátis.</h1>
+        <Intro>Crie sua conta para receber T$ 1.000 virtuais, escolher seus clubes e disputar o ranking. Sem dinheiro real.</Intro>
         <form onSubmit={cadastrar}>
           <Grid>
-            <Field>
-              <label>Nome</label>
-              <input value={form.nome} onChange={(e) => setCampo('nome', e.target.value)} />
-            </Field>
-            <Field>
-              <label>Sobrenome</label>
-              <input value={form.sobrenome} onChange={(e) => setCampo('sobrenome', e.target.value)} />
-            </Field>
-            <Field $wide>
-              <label>E-mail</label>
-              <input type="email" value={form.email} onChange={(e) => setCampo('email', e.target.value)} />
-            </Field>
-            <Field>
-              <label>Data de nascimento</label>
-              <input type="date" value={form.dataNascimento} onChange={(e) => setCampo('dataNascimento', e.target.value)} />
-            </Field>
-            <Field>
-              <label>CPF</label>
-              <input inputMode="numeric" value={form.cpf} onChange={(e) => setCampo('cpf', e.target.value)} />
-            </Field>
-            <Field>
-              <label>Gênero</label>
-              <select value={form.genero} onChange={(e) => setCampo('genero', e.target.value)}>
-                <option value="">Selecione</option>
-                <option value="masculino">Masculino</option>
-                <option value="feminino">Feminino</option>
-                <option value="outro">Outro</option>
-                <option value="prefiro_nao_informar">Prefiro não informar</option>
-              </select>
-            </Field>
-            <Field>
-              <label>Nome de usuário</label>
-              <input value={form.nomeUsuario} onChange={(e) => setCampo('nomeUsuario', e.target.value)} />
-            </Field>
-            <Field>
-              <label>Senha</label>
-              <input type="password" value={form.senha} onChange={(e) => setCampo('senha', e.target.value)} />
-            </Field>
-            <Field>
-              <label>Confirmar senha</label>
-              <input type="password" value={form.confirmarSenha} onChange={(e) => setCampo('confirmarSenha', e.target.value)} />
-            </Field>
+            <Field $wide><label htmlFor="cad-nome">Seu primeiro nome</label><input id="cad-nome" autoComplete="given-name" required maxLength={80} value={form.nome} onChange={(e) => setCampo('nome', e.target.value)} placeholder="Como podemos chamar você?" /></Field>
+            <Field $wide><label htmlFor="cad-email">E-mail</label><input id="cad-email" type="email" autoComplete="email" required maxLength={200} value={form.email} onChange={(e) => setCampo('email', e.target.value)} placeholder="voce@email.com" /></Field>
+            <Field $wide><label htmlFor="cad-usuario">Nome de jogador</label><input id="cad-usuario" autoComplete="username" required minLength={3} maxLength={32} value={form.nomeUsuario} onChange={(e) => setCampo('nomeUsuario', e.target.value)} placeholder="Seu nome no ranking" /><small>Este nome aparecerá no ranking e no perfil.</small></Field>
+            <Field $wide><label htmlFor="cad-senha">Senha</label><input id="cad-senha" type="password" autoComplete="new-password" required minLength={8} value={form.senha} onChange={(e) => setCampo('senha', e.target.value)} placeholder="8 caracteres, maiúscula, minúscula e número" /></Field>
           </Grid>
-
           <LegalBox>
-            {Object.entries(docs).map(([key, doc]) => (
-              <LegalRow key={key}>
-                <input
-                  type="checkbox"
-                  checked={aceites[key]}
-                  onChange={(e) => setAceites((prev) => ({ ...prev, [key]: e.target.checked }))}
-                />
-                <span>
-                  Li e aceito{' '}
-                  <button type="button" onClick={() => setModal(key)}>
-                    {doc.title}
-                  </button>
-                </span>
-              </LegalRow>
-            ))}
+            <LegalRow>
+              <input type="checkbox" checked={aceitoDocumentos} onChange={(e) => setAceitoDocumentos(e.target.checked)} aria-label="Confirmo a leitura e aceitação dos documentos" />
+              <span>Li e aceito os <button type="button" onClick={() => setModal('termos')}>Termos de Uso</button> e o <button type="button" onClick={() => setModal('risco')}>Aviso de Riscos</button>; declaro ciência da <button type="button" onClick={() => setModal('privacidade')}>Política de Privacidade</button> e concordo com a <button type="button" onClick={() => setModal('comunidade')}>Política da Comunidade</button>.</span>
+            </LegalRow>
           </LegalBox>
-
-          {erro && <Error>{erro}</Error>}
-
-          <Submit type="submit" disabled={enviando || !todosAceitos}>
-            {enviando ? 'Criando conta...' : 'Criar conta'}
-          </Submit>
+          {erro && <Error role="alert">{erro}</Error>}
+          <Submit type="submit" disabled={enviando || !aceitoDocumentos}>{enviando ? 'Criando seu jogador...' : 'Criar minha conta grátis →'}</Submit>
         </form>
-
-        <BottomText>
-          Já tem uma conta? <Link href="/login">Entrar</Link>
-        </BottomText>
+        <BottomText>Você receberá um e-mail para confirmar sua conta. CPF e outros dados não são exigidos neste cadastro.</BottomText>
+        <BottomText>Já tem uma conta? <Link href="/login">Entrar</Link></BottomText>
       </Card>
-
-      {modal && (
-        <LegalModal
-          title={docs[modal].title}
-          text={docs[modal].text}
-          onClose={() => setModal(null)}
-          onAccept={() => {
-            setAceites((prev) => ({ ...prev, [modal]: true }));
-            setModal(null);
-          }}
-        />
-      )}
+      {modal && <LegalModal title={docs[modal].title} text={docs[modal].text} onClose={() => setModal(null)} onAccept={() => setModal(null)} />}
     </Page>
   );
 }

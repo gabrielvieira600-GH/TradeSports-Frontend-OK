@@ -2,6 +2,7 @@ import SeoTradeSports from '../components/SeoTradeSports';
 import Link from "next/link";
 import styled, { keyframes } from "styled-components";
 import LiveMarketTable from "../components/LiveMarketTable";
+import DesafioVisitante from "../components/DesafioVisitante";
 import Layout from "../components/Layout";
 import AdSenseBanner from "../components/advertising/AdSenseBanner";
 import {
@@ -92,24 +93,24 @@ export default function Home() {
       <Hero>
         <HeroCopy>
           <Eyebrow>
-            <LiveDot /> O esporte virou mercado
+            <LiveDot /> SUA NOVA ARENA ESPORTIVA
           </Eyebrow>
           <HeroTitle>
-            Sua leitura do jogo.
+            Você entende de futebol?
             <br />
-            <GradientText>Agora em movimento.</GradientText>
+            <GradientText>Prove jogando.</GradientText>
           </HeroTitle>
           <HeroText>
-            Negocie cotas virtuais de clubes, monte sua carteira e transforme
-            cada rodada em uma nova decisão estratégica.
+            Comece com T$ 1.000 virtuais, escolha os clubes em que acredita e dispute o ranking.
+            A tabela muda, sua carteira muda e a próxima jogada é sua.
           </HeroText>
 
           <HeroActions>
             <PrimaryLink href="/cadastro">
-              Começar agora <FiArrowRight />
+              Criar meu jogador grátis <FiArrowRight />
             </PrimaryLink>
             <SecondaryLink href="/como-funciona">
-              <FiBookOpen /> Entenda a TradeSports
+              <FiBookOpen /> Como se joga?
             </SecondaryLink>
           </HeroActions>
 
@@ -132,6 +133,8 @@ export default function Home() {
         </MarketScene>
       </Hero>
 
+      <DesafioVisitante />
+
       <ProofBar>
         <ProofIntro>UMA EXPERIÊNCIA QUE UNE</ProofIntro>
         <ProofItem>
@@ -140,8 +143,8 @@ export default function Home() {
         </ProofItem>
         <ProofDivider />
         <ProofItem>
-          <strong>Mercado</strong>
-          <span>oferta e demanda reais</span>
+          <strong>Jogo</strong>
+          <span>escolha, valorize e compita</span>
         </ProofItem>
         <ProofDivider />
         <ProofItem>
@@ -274,15 +277,15 @@ export default function Home() {
             <PortfolioHeader>
               <div>
                 <span>Minha carteira</span>
-                <strong>T$ 8.642,90</strong>
+                <strong>T$ 1.084,00</strong>
               </div>
-              <PortfolioChange>+ T$ 684,12</PortfolioChange>
+              <PortfolioChange>+ T$ 84,00</PortfolioChange>
             </PortfolioHeader>
             <DonutWrap>
               <Donut>
                 <DonutCenter>
                   <small>Rentabilidade</small>
-                  <strong>+8,59%</strong>
+                  <strong>+8,40%</strong>
                 </DonutCenter>
               </Donut>
               <Legend>
@@ -334,7 +337,7 @@ export default function Home() {
         <CtaGlow />
         <CtaContent>
           <CtaEyebrow>O próximo movimento é seu</CtaEyebrow>
-          <CtaTitle>Veja o esporte com olhos de mercado.</CtaTitle>
+          <CtaTitle>Entre no jogo e desafie seus amigos.</CtaTitle>
           <CtaText>
             Crie sua conta, explore os clubes e comece a construir sua
             estratégia.
